@@ -12,8 +12,26 @@
   },
   "files": [
     { "path": "README.md" },
-    { "kind": "folder", "path": "Images", "target-membership": [ "GFFQuickLook" ] },
     {
+      "kind": "folder",
+      "path": "Images",
+      "target-membership": [
+        "GFFQuickLook",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "GFFQuickLook",
+          "exclusions": [
+            "gallery.jpg",
+            "gallery.png",
+            "icons-large.jpg",
+            "icons-large.png",
+            "icons-small.jpg",
+            "icons-small.png",
+          ],
+        },
+      ],
+    }, {
       "kind": "folder",
       "path": "Common",
       "target-membership": [
@@ -25,6 +43,7 @@
           "exclusions": [
             "FitReader.swift",
             "FitRouteImageRenderer.swift",
+            "WebTileSnapshotter.swift",
           ],
         }, {
           "target": "GFFPreviewExtension",
@@ -236,6 +255,7 @@
           "@executable_path/../Frameworks",
           "@executable_path/../../../../Frameworks",
         ],
+        "MACOSX_DEPLOYMENT_TARGET": "26.6",
         "MARKETING_VERSION": "1.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "mcs.GFFQuickLook.GFFThumbnailExtension",
         "PRODUCT_NAME": "$(TARGET_NAME)",
