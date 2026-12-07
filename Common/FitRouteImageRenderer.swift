@@ -19,20 +19,19 @@ import OSLog
 
 enum FitRouteImageRenderer {
 
+    private static let log = Logger(subsystem: "mcs.gffquicklook", category: "renderer")
+
     private static let routeColor = NSColor(srgbRed: 1.0, green: 0.38, blue: 0.05, alpha: 1)
     private static let startColor = NSColor(srgbRed: 0.18, green: 0.72, blue: 0.34, alpha: 1)
     private static let finishColor = NSColor(srgbRed: 0.88, green: 0.17, blue: 0.20, alpha: 1)
     
-    private static let log = Logger(subsystem: "mcs.gffquicklook", category: "renderer")
+    // Entry point
 
-    // MARK: - Entry point
-
-    /// - Parameters:
-    ///   - size: image size in points
-    ///   - scale: pixels per point (1, 2 ...)
-    ///   - mapTimeout: seconds to wait for Apple Maps before falling back to the plain background
+    /// Parameters:
+    ///   size: image size in points
+    ///   scale: pixels per point (1, 2 ...)
+    ///   mapTimeout: seconds to wait for Apple Maps before falling back to the plain background
     static func render(route: FitRoute,
-                       title: String,
                        size: CGSize,
                        scale: CGFloat,
                        detailed: Bool,
@@ -46,16 +45,17 @@ enum FitRouteImageRenderer {
 
         let snapshot = await takeSnapshot(mapRect: mapRect, size: mapSize, timeout: mapTimeout)
 
-        return compose(route: route, title: title, size: size, scale: scale, detailed: detailed,
+        return compose(route: route, size: size, scale: scale, detailed: detailed,
                        snapshot: snapshot, mapRect: mapRect, mapSize: mapSize, panelHeight: panelHeight)
     }
 
-    // MARK: - Apple Maps
+    // Apple Maps
 
     /// Returns nil if Maps fails or does not answer within `timeout`.
     private static func takeSnapshot(mapRect: MKMapRect,
                                      size: CGSize,
                                      timeout: TimeInterval) async -> MKMapSnapshotter.Snapshot? {
+
         let options = MKMapSnapshotter.Options()
         options.mapRect = mapRect
         options.size = size
@@ -67,6 +67,7 @@ enum FitRouteImageRenderer {
         let snapshotter = MKMapSnapshotter(options: options)
 
         return await withCheckedContinuation { (continuation: CheckedContinuation<MKMapSnapshotter.Snapshot?, Never>) in
+
             let lock = NSLock()
             var finished = false
 
@@ -86,13 +87,16 @@ enum FitRouteImageRenderer {
                 }
                 _ = finish(snapshot)
             }
+
             DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
                 if finish(nil) {
                     log.error("Map snapshot timed out after \(timeout) s")
                     snapshotter.cancel()
                 }
             }
+
         }
+
     }
 
     /// Map rectangle that contains the whole route, padded, at least ~1 km across,
@@ -100,6 +104,7 @@ enum FitRouteImageRenderer {
     private static func fittedMapRect(_ coords: [CLLocationCoordinate2D],
                                       aspect: CGFloat,
                                       padding: Double) -> MKMapRect {
+
         var minX = Double.infinity, minY = Double.infinity
         var maxX = -Double.infinity, maxY = -Double.infinity
         for c in coords {
@@ -118,12 +123,12 @@ enum FitRouteImageRenderer {
         return MKMapRect(x: (minX + maxX) / 2 - w / 2,
                          y: (minY + maxY) / 2 - h / 2,
                          width: w, height: h)
+
     }
 
-    // MARK: - Drawing
+    // Drawing
 
     private static func compose(route: FitRoute,
-                                title: String,
                                 size: CGSize,
                                 scale: CGFloat,
                                 detailed: Bool,
@@ -134,6 +139,7 @@ enum FitRouteImageRenderer {
 
         let pixelsWide = Int((size.width * scale).rounded())
         let pixelsHigh = Int((size.height * scale).rounded())
+
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let cg = CGContext(data: nil, width: pixelsWide, height: pixelsHigh,
                                  bitsPerComponent: 8, bytesPerRow: 0, space: space,
@@ -142,6 +148,7 @@ enum FitRouteImageRenderer {
         else { return nil }
 
         // Work in points with the origin at the top-left.
+
         cg.scaleBy(x: scale, y: scale)
         cg.translateBy(x: 0, y: size.height)
         cg.scaleBy(x: 1, y: -1)
@@ -151,10 +158,12 @@ enum FitRouteImageRenderer {
         defer { NSGraphicsContext.current = previousContext }
 
         // Line widths, radii and fonts are all multiples of u.
+
         let u = detailed ? size.width / 900 : size.width / 256
         let mapArea = CGRect(origin: .zero, size: mapSize)
 
         // 1. Background: Apple Maps, or a plain gradient if Maps was not available.
+
         if let snapshot {
             snapshot.image.draw(in: mapArea, from: .zero, operation: .copy,
                                 fraction: 1, respectFlipped: true, hints: nil)
@@ -165,6 +174,7 @@ enum FitRouteImageRenderer {
         }
 
         // 2. Route line.
+
         // Project with our own maths: the map rect has exactly the image's aspect ratio,
         // and MKMapPoint y grows southwards, which is "down" in our top-left-origin context.
         let project: (CLLocationCoordinate2D) -> CGPoint = { c in
@@ -191,73 +201,126 @@ enum FitRouteImageRenderer {
         path.stroke()
 
         // 3. Start (green) and finish (red) dots.
+
         drawDot(at: points[points.count - 1], radius: 8 * u, color: finishColor, ring: 3 * u)
         drawDot(at: points[0], radius: 8 * u, color: startColor, ring: 3 * u)
 
         // 4. Details panel.
+        
         if detailed {
             let panel = CGRect(x: 0, y: mapSize.height, width: size.width, height: panelHeight)
-            drawPanel(route: route, title: title, in: panel, u: u)
+            drawPanel(route: route, in: panel, u: u)
         }
 
         return cg.makeImage()
     }
 
     private static func drawDot(at p: CGPoint, radius: CGFloat, color: NSColor, ring: CGFloat) {
-        let outer = CGRect(x: p.x - radius - ring, y: p.y - radius - ring,
-                           width: 2 * (radius + ring), height: 2 * (radius + ring))
+
+        let outer = CGRect(x: p.x - radius - ring,
+                           y: p.y - radius - ring,
+                           width: 2 * (radius + ring),
+                           height: 2 * (radius + ring))
+
         NSColor.white.setFill()
         NSBezierPath(ovalIn: outer).fill()
+
         color.setFill()
         NSBezierPath(ovalIn: outer.insetBy(dx: ring, dy: ring)).fill()
+
     }
 
-    private static func drawPanel(route: FitRoute, title: String, in panel: CGRect, u: CGFloat) {
+    private static func drawPanel(route: FitRoute, in panel: CGRect, u: CGFloat) {
+
         NSColor(white: 0.985, alpha: 1).setFill()
         NSBezierPath(rect: panel).fill()
+
         NSColor(white: 0, alpha: 0.10).setFill()
-        NSBezierPath(rect: CGRect(x: 0, y: panel.minY, width: panel.width, height: max(1, u))).fill()
+        NSBezierPath(rect: CGRect(x: panel.minX, y: panel.minY, width: panel.width, height: max(1, u))).fill()
 
         let pad = 28 * u
         let content = panel.insetBy(dx: pad, dy: pad * 0.8)
-        let leftWidth = route.hasElevation ? content.width * 0.5 : content.width
+        let isFlipped = NSGraphicsContext.current?.isFlipped ?? false
 
-        // Title.
-        let titleFont = NSFont.systemFont(ofSize: 28 * u, weight: .bold)
-        let titleHeight = drawText(title,
-                                   in: CGRect(x: content.minX, y: content.minY, width: leftWidth, height: 40 * u),
-                                   font: titleFont, color: .black)
+        let statsHeight: CGFloat = 68 * u
+        let gap: CGFloat = 12 * u
+
+        let profileRect: CGRect
+        let statsRect: CGRect
+
+        // Profile
+
+        if route.hasElevation {
+
+            let clampedStatsHeight = min(statsHeight, max(0, content.height - gap))
+            let availableForProfile = max(0, content.height - clampedStatsHeight - gap)
+
+            if isFlipped {
+                profileRect = CGRect(x: content.minX, y: content.minY, width: content.width, height: availableForProfile)
+                statsRect = CGRect(x: content.minX, y: profileRect.maxY + gap, width: content.width, height: clampedStatsHeight)
+            } else {
+                statsRect = CGRect(x: content.minX, y: content.minY, width: content.width, height: clampedStatsHeight)
+                profileRect = CGRect(x: content.minX, y: statsRect.maxY + gap, width: content.width, height: availableForProfile)
+            }
+
+            drawProfile(route: route, in: profileRect, u: u)
+
+        } else {
+
+            statsRect = content
+
+        }
 
         // Stats: distance, time, climbing.
+
         let stats: [(label: String, value: String)] = [
             ("Distance", String(format: "%.1f km", route.totalDistance / 1000)),
             ("Time", route.movingTime.map(formatDuration) ?? "–"),
             ("Climbing", String(format: "%.0f m", route.totalAscent)),
         ]
-        let columnWidth = leftWidth / CGFloat(stats.count)
-        let statsTop = content.minY + titleHeight + 14 * u
+        let columnWidth = statsRect.width / CGFloat(stats.count)
         let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 30 * u, weight: .semibold)
         let labelFont = NSFont.systemFont(ofSize: 14 * u, weight: .regular)
+
         for (i, stat) in stats.enumerated() {
-            let x = content.minX + CGFloat(i) * columnWidth
-            let valueHeight = drawText(stat.value,
-                                       in: CGRect(x: x, y: statsTop, width: columnWidth - 8 * u, height: 40 * u),
-                                       font: valueFont, color: .black)
-            drawText(stat.label,
-                     in: CGRect(x: x, y: statsTop + valueHeight, width: columnWidth, height: 20 * u),
-                     font: labelFont, color: NSColor(white: 0.45, alpha: 1))
+
+            let x = statsRect.minX + CGFloat(i) * columnWidth
+            if isFlipped {
+                let valueHeight = drawText(
+                    stat.value,
+                    in: CGRect(x: x, y: statsRect.minY, width: columnWidth - 8 * u, height: 40 * u),
+                    font: valueFont,
+                    color: .black
+                )
+                drawText(
+                    stat.label,
+                    in: CGRect(x: x, y: statsRect.minY + valueHeight, width: columnWidth, height: 20 * u),
+                    font: labelFont,
+                    color: NSColor(white: 0.45, alpha: 1)
+                )
+            } else {
+                let labelRect = CGRect(x: x, y: statsRect.minY, width: columnWidth, height: 20 * u)
+                drawText(
+                    stat.label,
+                    in: labelRect,
+                    font: labelFont,
+                    color: NSColor(white: 0.45, alpha: 1)
+                )
+                drawText(
+                    stat.value,
+                    in: CGRect(x: x, y: labelRect.maxY, width: columnWidth - 8 * u, height: 40 * u),
+                    font: valueFont,
+                    color: .black
+                )
+            }
         }
 
-        // Elevation profile on the right.
-        if route.hasElevation {
-            let profile = CGRect(x: content.minX + content.width * 0.55, y: content.minY,
-                                 width: content.width * 0.45, height: content.height)
-            drawProfile(route: route, in: profile, u: u)
-        }
     }
 
     private static func drawProfile(route: FitRoute, in rect: CGRect, u: CGFloat) {
+
         // Thin to ~300 samples, then smooth the GPS altitude noise a little.
+
         let step = max(1, route.coordinates.count / 300)
         let indices = Array(stride(from: 0, to: route.coordinates.count, by: step))
         let xs = indices.map { route.distances[$0] }
@@ -291,6 +354,7 @@ enum FitRouteImageRenderer {
 
         NSColor(white: 0, alpha: 0.18).setFill()
         NSBezierPath(rect: CGRect(x: rect.minX, y: rect.maxY, width: rect.width, height: max(1, u))).fill()
+
     }
 
     // MARK: - Small helpers

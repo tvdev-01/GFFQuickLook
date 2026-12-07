@@ -25,10 +25,9 @@ class PreviewProvider: QLPreviewProvider, QLPreviewingController {
             // Draw the image (see FitRouteImageRenderer.swift).
 
             let size = CGSize(width: 900, height: 700)
-            let title = request.fileURL.deletingPathExtension().lastPathComponent
 
             guard
-                let image = await FitRouteImageRenderer.render(route: route, title: title, size: size,
+                let image = await FitRouteImageRenderer.render(route: route, size: size,
                                                                scale: 2, detailed: true, mapTimeout: 10),
                 let pngData = image.pngData
             else {
