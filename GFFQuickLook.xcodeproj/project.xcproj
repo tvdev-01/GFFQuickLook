@@ -12,26 +12,8 @@
   },
   "files": [
     { "path": "README.md" },
+    { "kind": "folder", "path": "Images", "target-membership": [ "GFFQuickLook" ] },
     {
-      "kind": "folder",
-      "path": "Images",
-      "target-membership": [
-        "GFFQuickLook",
-      ],
-      "membership-exceptions": [
-        {
-          "target": "GFFQuickLook",
-          "exclusions": [
-            "gallery.jpg",
-            "gallery.png",
-            "icons-large.jpg",
-            "icons-large.png",
-            "icons-small.jpg",
-            "icons-small.png",
-          ],
-        },
-      ],
-    }, {
       "kind": "folder",
       "path": "Common",
       "target-membership": [
