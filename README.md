@@ -27,12 +27,11 @@ Run from... \
 ```~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Products/Debug``` \
 Replace '...' with what ever xcode generates for your build.
 
-Finder appears to cache thumbnails so the thumbnail extension may appear not to run on an existing folder.
-Browse a new folder of Garmin Fit Files to verify. It will eventually catch up.
+Note: As is, this app requires the entitlement 
+`com.apple.security.temporary-exception.files.home-relative-path.read-only` \
+and so can't be uploaded to AppStore. I started `WebTileSnapshotter` as an alternative but won't be pursuing 
+since the existing extension already fulfils my needs. If you do so then let me know.
 
-Note: As is, this app requires... \
-```com.apple.security.temporary-exception.files.home-relative-path.read-only``` \
-and so can't be uploaded to AppStore. See `WebTileSnapshotter` as potential alternative.
 
 If I make code changes I typically run the following commands:
 ```bash
