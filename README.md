@@ -4,10 +4,8 @@ This application includes / registers finder extensions to preview (thumbnails/g
 
 ## Sample Screenshots
 
-### Tummbnails at small scales.
+### Tummbnails at small / larger sizes.
 ![Small icons](./Images/icons-small.png)
-
-### Tummbnails at larger scales.
 ![Large icons](./Images/icons-large.png)
 
 ### Gallery view.
