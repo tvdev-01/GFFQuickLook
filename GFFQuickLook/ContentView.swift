@@ -16,7 +16,6 @@ struct ContentView: View {
                 Text("Registered Preview / Thumbnail Extensions")
             }
             .padding(8)
-
         }
         .padding()
     }
