@@ -24,20 +24,22 @@
           "target": "GFFQuickLook",
           "exclusions": [
             "FitReader.swift",
-            "FitRouteImageRenderer.swift",
-            "WebTileSnapshotter.swift",
+            "FitRouteImageRendered.swift",
+            "MapSnapshotCache.swift",
           ],
         }, {
           "target": "GFFPreviewExtension",
           "inclusions": [
             "FitReader.swift",
-            "FitRouteImageRenderer.swift",
+            "FitRouteImageRendered.swift",
+            "MapSnapshotCache.swift",
           ],
         }, {
           "target": "GFFThumbnailExtension",
           "inclusions": [
             "FitReader.swift",
-            "FitRouteImageRenderer.swift",
+            "FitRouteImageRendered.swift",
+            "MapSnapshotCache.swift",
           ],
         },
       ],

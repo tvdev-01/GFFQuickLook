@@ -21,14 +21,20 @@ To build/register:
  -  exit the application
 
 The application only needs to be run once to preform the actual registration.
-Run from... \
+Run from Xcode or ... \
 ```~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Products/Debug``` \
 Replace '...' with what ever xcode generates for your build.
 
-Note: As is, this app requires the entitlement 
-`com.apple.security.temporary-exception.files.home-relative-path.read-only`
-and so can't be uploaded to AppStore. I started `WebTileSnapshotter` as an alternative but won't be pursuing 
-since the existing extension already fulfils my needs. If you do so then let me know.
+This version caches map snapshots to avoid too many simultaneous calls to Apple maps. \
+As a result routes may not be perfectly centered on backgrounds.
+The cache is located in ... \
+```~/Library/Containers/<extension bundle ID>/Data/Library/Caches/MapSnapshots/``` \
+To clear a cache, delete the PNG files inside the folder.
+
+
+Note: As is, this app requires the entitlement \
+`com.apple.security.temporary-exception.files.home-relative-path.read-only` \
+and so can't be uploaded to AppStore.
 
 
 If I make code changes I typically run the following commands:
@@ -72,4 +78,9 @@ pluginkit -a ~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Produc
 ```
 killall QuickLookUIService
 killall Finder
+```
+### Viewing Log
+```bash
+log stream --predicate 'subsystem == "mcs.gffquicklook"' --level debug
+log show --last 2m --info --debug --predicate 'subsystem == "mcs.gffquicklook"'
 ```

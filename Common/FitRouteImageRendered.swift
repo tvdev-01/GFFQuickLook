@@ -37,63 +37,26 @@ enum FitRouteImageRenderer {
 
         let panelHeight = detailed ? (size.height * 0.27).rounded() : 0
         let mapSize = CGSize(width: size.width, height: size.height - panelHeight)
-        let mapRect = fittedMapRect(route.coordinates,
-                                    aspect: mapSize.width / mapSize.height,
-                                    padding: detailed ? 0.14 : 0.12)
 
-        let snapshot = await takeSnapshot(mapRect: mapRect, size: mapSize, timeout: mapTimeout)
+        let ideal = fittedMapRect(route.coordinates,
+                                  aspect: mapSize.width / mapSize.height,
+                                  padding: detailed ? 0.14 : 0.12)
+
+        var coords = route.coordinates
+        let bounds = MKPolyline(coordinates: &coords, count: coords.count).boundingMapRect
+        let need = bounds.insetBy(dx: -ideal.width * 0.04, dy: -ideal.height * 0.04)
+
+        // One 256 pt version serves all thumbnail sizes.
+        let snapshotSize = detailed ? mapSize
+        : CGSize(width: 256, height: 256 * mapSize.height / mapSize.width)
+
+        let cached = await MapSnapshotCache.shared.map(need: need, ideal: ideal,
+                                                       size: snapshotSize, timeout: mapTimeout)
 
         return compose(route: route, size: size, scale: scale, detailed: detailed,
-                       snapshot: snapshot, mapRect: mapRect, mapSize: mapSize, panelHeight: panelHeight)
-    }
-
-    // Apple Maps
-
-    /// Returns nil if Maps fails or does not answer within `timeout`.
-    private static func takeSnapshot(mapRect: MKMapRect,
-                                     size: CGSize,
-                                     timeout: TimeInterval) async -> MKMapSnapshotter.Snapshot? {
-
-        let options = MKMapSnapshotter.Options()
-        options.mapRect = mapRect
-        options.size = size
-        options.mapType = .mutedStandard
-        options.pointOfInterestFilter = .excludingAll
-        options.showsBuildings = false
-        options.appearance = NSAppearance(named: .aqua)
-
-        let snapshotter = MKMapSnapshotter(options: options)
-
-        return await withCheckedContinuation { (continuation: CheckedContinuation<MKMapSnapshotter.Snapshot?, Never>) in
-
-            let lock = NSLock()
-            var finished = false
-
-            // Returns true only for the first caller.
-            func finish(_ value: MKMapSnapshotter.Snapshot?) -> Bool {
-                lock.lock()
-                defer { lock.unlock() }
-                guard !finished else { return false }
-                finished = true
-                continuation.resume(returning: value)
-                return true
-            }
-
-            snapshotter.start(with: DispatchQueue.global(qos: .userInitiated)) { snapshot, error in
-                if let error {
-                    log.error("Map snapshot failed: \(error)")
-                }
-                _ = finish(snapshot)
-            }
-
-            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
-                if finish(nil) {
-                    log.error("Map snapshot timed out after \(timeout) s")
-                    snapshotter.cancel()
-                }
-            }
-
-        }
+                       mapImage: cached.map { NSImage(cgImage: $0.image, size: mapSize) },
+                       mapRect: cached?.rect ?? ideal,
+                       mapSize: mapSize, panelHeight: panelHeight)
 
     }
 
@@ -130,7 +93,7 @@ enum FitRouteImageRenderer {
                                 size: CGSize,
                                 scale: CGFloat,
                                 detailed: Bool,
-                                snapshot: MKMapSnapshotter.Snapshot?,
+                                mapImage: NSImage?,
                                 mapRect: MKMapRect,
                                 mapSize: CGSize,
                                 panelHeight: CGFloat) -> CGImage? {
@@ -146,8 +109,8 @@ enum FitRouteImageRenderer {
                                  bytesPerRow: 0,
                                  space: space,
                                  bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue
-                                           | CGBitmapInfo.byteOrder32Little.rawValue)
-        else { return nil }
+                                 | CGBitmapInfo.byteOrder32Little.rawValue)
+                else { return nil }
 
         // Work in points with the origin at the top-left.
         cg.scaleBy(x: scale, y: scale)
@@ -165,13 +128,13 @@ enum FitRouteImageRenderer {
 
         // 1. Background: Apple Maps, or a plain gradient if Maps was not available.
 
-        if let snapshot {
-            snapshot.image.draw(in: mapArea,
-                                from: .zero,
-                                operation: .copy,
-                                fraction: 1,
-                                respectFlipped: true,
-                                hints: nil)
+        if let mapImage {
+            mapImage.draw(in: mapArea,
+                          from: .zero,
+                          operation: .copy,
+                          fraction: 1,
+                          respectFlipped: true,
+                          hints: nil)
         } else {
             NSGradient(starting: NSColor(srgbRed: 0.95, green: 0.96, blue: 0.98, alpha: 1),
                        ending: NSColor(srgbRed: 0.82, green: 0.87, blue: 0.93, alpha: 1))?
@@ -331,7 +294,7 @@ enum FitRouteImageRenderer {
               let maxE = es.max(),
               let totalDistance = xs.last,
               totalDistance > 0
-        else { return }
+                else { return }
 
         let range = max(maxE - minE, 30) // don't blow a flat ride up into mountains
 
@@ -405,5 +368,5 @@ extension CGImage {
     var pngData: Data? {
         NSBitmapImageRep(cgImage: self).representation(using: .png, properties: [:])
     }
-    
+
 }
