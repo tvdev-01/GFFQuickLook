@@ -1,6 +1,6 @@
-# Garmin Fit File Quick Look Extensions
+# Garmin / Wahoo Fit File Quick Look Extensions
 
-This application includes / registers finder extensions to preview (thumbnails/gallery) Garmin Fit Files in finder on MacOS.
+This application includes / registers finder extensions to preview (thumbnails/gallery) Garmin / Wahoo Fit Files in finder on MacOS.
 
 ## Sample Screenshots
 
@@ -34,7 +34,7 @@ To clear a cache, delete the PNG files inside the folder.
 
 Note: As is, this app requires the entitlement \
 `com.apple.security.temporary-exception.files.home-relative-path.read-only` \
-and so can't be uploaded to AppStore.
+and so can't be uploaded to AppStore. If you have a workaround do let me know.
 
 
 If I make code changes I typically run the following commands:
