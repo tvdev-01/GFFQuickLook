@@ -1,15 +1,17 @@
 {
   "images" : [
     {
+      "filename" : "128.jpg",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "128.jpg",
+      "filename" : "256.jpg",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "512.jpg",
       "idiom" : "universal",
       "scale" : "3x"
     }
