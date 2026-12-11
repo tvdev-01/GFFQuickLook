@@ -16,6 +16,7 @@
 import AppKit
 @preconcurrency import MapKit
 import OSLog
+import SwiftUI
 
 enum FitRouteImageRenderer {
 
@@ -35,8 +36,14 @@ enum FitRouteImageRenderer {
                        detailed: Bool,
                        mapTimeout: TimeInterval) async -> CGImage? {
 
-        let panelHeight = detailed ? (size.height * 0.27).rounded() : 0
-        let mapSize = CGSize(width: size.width, height: size.height - panelHeight)
+        let panelHeight = (size.height * 0.27).rounded()
+
+        let mapSize: CGSize
+        if detailed {
+            mapSize = CGSize(width: size.width, height: size.height - panelHeight)
+        } else {
+            mapSize = CGSize(width: size.width, height: size.height)
+        }
 
         let ideal = fittedMapRect(route.coordinates,
                                   aspect: mapSize.width / mapSize.height,
@@ -47,8 +54,7 @@ enum FitRouteImageRenderer {
         let need = bounds.insetBy(dx: -ideal.width * 0.04, dy: -ideal.height * 0.04)
 
         // One 256 pt version serves all thumbnail sizes.
-        let snapshotSize = detailed ? mapSize
-        : CGSize(width: 256, height: 256 * mapSize.height / mapSize.width)
+        let snapshotSize = detailed ? mapSize : CGSize(width: 256, height: 256 * mapSize.height / mapSize.width)
 
         let cached = await MapSnapshotCache.shared.map(need: need, ideal: ideal,
                                                        size: snapshotSize, timeout: mapTimeout)
@@ -187,6 +193,9 @@ enum FitRouteImageRenderer {
         if detailed {
             let panel = CGRect(x: 0, y: mapSize.height, width: size.width, height: panelHeight)
             drawPanel(route: route, in: panel, u: u)
+        } else {
+            let panel = CGRect(x: 0, y: mapSize.height - panelHeight, width: size.width, height: panelHeight)
+            overlayPanel(route: route, in: panel, u: u)
         }
 
         return cg.makeImage()
@@ -278,6 +287,32 @@ enum FitRouteImageRenderer {
             drawText(stat.label, in: labelRect, font: labelFont, color: labelColor)
 
         }
+
+    }
+
+    private static func overlayPanel(route: FitRoute, in panel: CGRect, u: CGFloat) {
+
+        let xPadding = 16 * u
+        let yPadding = 16 * u
+        let statsRect = panel.insetBy(dx: xPadding, dy: yPadding)
+        let isFlipped = NSGraphicsContext.current?.isFlipped ?? false
+
+//        NSColor(.green).setFill()
+//        panel.fill()
+
+        let value = String(format: "%.1f km", route.totalDistance / 1000)
+//        let value = route.movingTime.map(formatDuration) ?? "–")
+//        let value = String(format: "%.0f m", route.totalAscent))
+
+        let valueFont = NSFont.monospacedDigitSystemFont(ofSize: 30 * u, weight: .semibold)
+
+        let x = statsRect.minX
+        let valueRect = CGRect(x: x,
+                               y: isFlipped ? statsRect.minY : statsRect.minY + statsRect.height,
+                               width: statsRect.width,
+                               height: statsRect.height)
+
+        drawText(value, in: valueRect, font: valueFont, color: .black)
 
     }
 
