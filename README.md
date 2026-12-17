@@ -69,10 +69,10 @@ qlmanage -t ./2719359790_ACTIVITY.fit
 ```
 ### Remove / add extensions
 ```
-pluginkit -r ~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Products/Debug/RAFQuickLook.app/Contents/PlugIns/QLPreviewProvider.appex
-pluginkit -a ~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Products/Debug/RAFQuickLook.app/Contents/PlugIns/QLPreviewProvider.appex
-pluginkit -r ~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Products/Debug/RAFQuickLook.app/Contents/PlugIns/QLThumbnailProvider.appex
-pluginkit -a ~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Products/Debug/RAFQuickLook.app/Contents/PlugIns/QLThumbnailProvider.appex
+pluginkit -r ~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Products/Debug/GFFQuickLook.app/Contents/PlugIns/QLPreviewProvider.appex
+pluginkit -a ~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Products/Debug/GFFQuickLook.app/Contents/PlugIns/QLPreviewProvider.appex
+pluginkit -r ~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Products/Debug/GFFQuickLook.app/Contents/PlugIns/QLThumbnailProvider.appex
+pluginkit -a ~/Library/Developer/Xcode/DerivedData/GFFQuickLook-.../Build/Products/Debug/GFFQuickLook.app/Contents/PlugIns/QLThumbnailProvider.appex
 ```
 ### Restart quick look service / finder
 ```
