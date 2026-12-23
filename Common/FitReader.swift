@@ -2,9 +2,8 @@
 //  FitReader.swift
 //  Shared by the Preview and Thumbnail extension targets.
 //
-//  A deliberately small FIT decoder: it only pulls out what a Finder preview needs
-//  (GPS track, altitude, distance, time, ascent). If you would rather not carry two
-//  decoders, replace `readRoute(at:)` with a call into FITKit; nothing else changes.
+//  A small FIT decoder: it only reads what a Finder preview needs
+//  (GPS track, altitude, distance, time, ascent).
 //
 
 import Foundation
@@ -38,9 +37,8 @@ enum FitReader {
         var dataSize: Int { fields.reduce(devBytes) { $0 + $1.size } }
     }
 
-    // MARK: - Public
-
     static func readRoute(at url: URL) throws -> FitRoute {
+
         let data = try Data(contentsOf: url, options: .mappedIfSafe)
         let b = [UInt8](data)
 
@@ -65,14 +63,18 @@ enum FitReader {
         var pos = headerSize
 
         while pos < end {
+
             let header = b[pos]
             pos += 1
             let local: Int
 
             if header & 0x80 != 0 {
+
                 // Compressed-timestamp data message: local type is in bits 5-6.
                 local = Int((header >> 5) & 0x03)
+
             } else if header & 0x40 != 0 {
+
                 // Definition message.
                 let hasDeveloperFields = header & 0x20 != 0
                 guard pos + 5 <= end else { throw FitReaderError.corrupt }
@@ -103,16 +105,21 @@ enum FitReader {
                 defs[Int(header & 0x0F)] = Definition(bigEndian: big, global: global,
                                                       fields: fields, devBytes: devBytes)
                 continue
+
             } else {
+
                 local = Int(header & 0x0F)
+
             }
 
             // Data message.
+
             guard let def = defs[local] else { throw FitReaderError.corrupt }
             let total = def.dataSize
-            guard pos + total <= end else { break }   // truncated file: use what we have
+            guard pos + total <= end else { break }  // truncated file: use what we have
 
-            if def.global == 20 {                      // record
+            if def.global == 20 {  // record
+
                 var lat: Int32?
                 var lon: Int32?
                 var altitude: Double?
@@ -142,7 +149,8 @@ enum FitReader {
                     rawElevations.append(altitude)
                 }
 
-            } else if def.global == 18 {               // session
+            } else if def.global == 18 {  // session
+
                 var o = pos
                 for f in def.fields {
                     if f.size <= 8 {
@@ -157,12 +165,15 @@ enum FitReader {
                     o += f.size
                 }
             }
+
             pos += total
+
         }
 
         guard coords.count >= 2 else { throw FitReaderError.noGPSData }
 
         // Fill altitude gaps (carry forward, back-fill the start).
+
         let hasElevation = rawElevations.contains { $0 != nil }
         var elevations: [Double] = []
         elevations.reserveCapacity(rawElevations.count)
@@ -177,6 +188,7 @@ enum FitReader {
         }
 
         // Cumulative distance along the track.
+
         var distances: [Double] = [0]
         distances.reserveCapacity(coords.count)
         var previous = CLLocation(latitude: coords[0].latitude, longitude: coords[0].longitude)
@@ -200,9 +212,10 @@ enum FitReader {
                         totalDistance: sessionDistance ?? running,
                         movingTime: time,
                         totalAscent: sessionAscent ?? (hasElevation ? ascent(of: elevations) : 0))
+
     }
 
-    // MARK: - Helpers
+    // Helpers
 
     /// Sum of climbs, ignoring wobbles smaller than 3 m.
     private static func ascent(of elevations: [Double]) -> Double {
@@ -229,4 +242,5 @@ enum FitReader {
         }
         return v
     }
+    
 }

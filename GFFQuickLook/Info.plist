@@ -23,6 +23,25 @@
 				</array>
 			</dict>
 		</dict>
+        <dict>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+            </array>
+            <key>UTTypeDescription</key>
+            <string>Zwift Workout File</string>
+            <key>UTTypeIcons</key>
+            <dict/>
+            <key>UTTypeIdentifier</key>
+            <string>mcs.GFFQuickLook.zwift-workout-file</string>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>zwo</string>
+                </array>
+            </dict>
+        </dict>
 	</array>
 </dict>
 </plist>

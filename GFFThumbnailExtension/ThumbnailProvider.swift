@@ -4,6 +4,9 @@
 //
 //  Created by Michael Costello on 06/12/2026.
 //
+//  Decides nothing about files itself: FileKind says what the file is and which module
+//  draws it (see FileKind.swift). This just asks that module for the image.
+//
 
 import AppKit
 import CoreGraphics
@@ -14,128 +17,56 @@ class ThumbnailProvider: QLThumbnailProvider {
 
     private let log = Logger(subsystem: "mcs.gffquicklook", category: "thumbnail")
 
-    private let normalPointSize: CGFloat = 64
-    private let highDetailMultiplier: CGFloat = 4
-
     override func provideThumbnail(
         for request: QLFileThumbnailRequest,
         _ handler: @escaping (QLThumbnailReply?, Error?) -> Void
     ) {
 
-        log.trace(
-            "provideThumbnail maxSize=\(request.maximumSize.debugDescription) minSize=\(request.minimumSize.debugDescription) scale=\(request.scale)"
-        )
+        let url = request.fileURL
+        let size = ThumbnailProvider.clampedSize(for: request)
+        let scale = max(request.scale, 1)
+        let kind = FileKind(url: url)
 
-        let targetSize = clampedSize(for: request)
-        let detailThreshold = normalPointSize * highDetailMultiplier
-        let isHighDetail = max(targetSize.width, targetSize.height) >= detailThreshold
+        log.trace("provideThumbnail \(url.lastPathComponent) kind=\(String(describing: kind)) size=\(size.debugDescription) scale=\(scale)")
 
-        if isHighDetail {
+        guard let quickLook = kind.quickLook else {
+            log.error("Unsupported file \(url.lastPathComponent)")
+            handler(nil, QuickLookError.unsupportedFile)
+            return
+        }
 
-            Task { [weak self] in
+        Task { [log] in
 
-                guard let self else {
-                    handler(nil, CocoaError(.fileReadUnknown))
-                    return
+            do {
+
+                let image = try await quickLook.thumbnail(for: url, size: size, scale: scale)
+
+                let reply = QLThumbnailReply(contextSize: size) { context in
+                    return ThumbnailProvider.draw(cgImage: image, in: context, size: size)
                 }
 
-                do {
+                handler(reply, nil)
 
-                    let cgImage = try await self.renderDetailedCGImage(
-                        for: request,
-                        size: targetSize
-                    )
+            } catch {
 
-                    let reply = QLThumbnailReply(contextSize: targetSize) { [weak self] context in
-                        guard let self else { return false }
-                        return self.draw(cgImage: cgImage, in: context, size: targetSize)
-                    }
+                log.error("Thumbnail failed for \(url.lastPathComponent): \(error)")
+                handler(nil, error)
 
-                    handler(reply, nil)
-
-                } catch {
-
-                    self.log.error("Detailed thumbnail generation failed: \(error.localizedDescription)")
-
-                    if let fallbackImage = self.loadNormalCGImage() {
-
-                        let reply = QLThumbnailReply(contextSize: targetSize) { [weak self] context in
-                            guard let self else { return false }
-                            return self.draw(cgImage: fallbackImage, in: context, size: targetSize)
-                        }
-
-                        handler(reply, nil)
-
-                    } else {
-
-                        handler(nil, error)
-
-                    }
-
-                }
             }
 
-        } else {
-
-            guard let cgImage = loadNormalCGImage() else {
-                log.error("Failed to load normal thumbnail image from extension bundle")
-                handler(nil, CocoaError(.fileReadNoSuchFile))
-                return
-            }
-
-            let reply = QLThumbnailReply(contextSize: targetSize) { [weak self] context in
-                guard let self else { return false }
-                return self.draw(cgImage: cgImage, in: context, size: targetSize)
-            }
-
-            handler(reply, nil)
-
         }
-    }
-
-    // Thumbnail Generation
-
-    private func renderDetailedCGImage(
-        for request: QLFileThumbnailRequest,
-        size: CGSize
-    ) async throws -> CGImage {
-
-        let route = try FitReader.readRoute(at: request.fileURL)
-        let renderScale: CGFloat = max(request.scale, 1)
-
-        guard let cgImage = await FitRouteImageRenderer.render(
-            route: route,
-            size: size,
-            scale: renderScale,
-            detailed: false,
-            mapTimeout: 10
-        ) else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-
-        return cgImage
-    }
-
-    private func loadNormalCGImage() -> CGImage? {
-
-        let bundle = Bundle(for: type(of: self))
-        guard let image = bundle.image(forResource: "thumbnail") else {
-            return nil
-        }
-
-        return image.cgImage(forProposedRect: nil, context: nil, hints: nil)
 
     }
 
     // Drawing & Helpers
 
-    private func clampedSize(for request: QLFileThumbnailRequest) -> CGSize {
+    private static func clampedSize(for request: QLFileThumbnailRequest) -> CGSize {
         let width = max(request.minimumSize.width, request.maximumSize.width)
         let height = max(request.minimumSize.height, request.maximumSize.height)
         return CGSize(width: max(width, 1), height: max(height, 1))
     }
 
-    private func draw(cgImage: CGImage, in context: CGContext, size: CGSize) -> Bool {
+    private static func draw(cgImage: CGImage, in context: CGContext, size: CGSize) -> Bool {
 
         let bounds = CGRect(origin: .zero, size: size)
 
@@ -159,7 +90,7 @@ class ThumbnailProvider: QLThumbnailProvider {
 
     }
 
-    private func aspectFitRect(imageSize: CGSize, in bounds: CGRect) -> CGRect {
+    private static func aspectFitRect(imageSize: CGSize, in bounds: CGRect) -> CGRect {
 
         guard imageSize.width > 0, imageSize.height > 0 else { return bounds }
 
@@ -170,7 +101,7 @@ class ThumbnailProvider: QLThumbnailProvider {
         let originY = bounds.midY - scaledHeight * 0.5
 
         return CGRect(x: originX, y: originY, width: scaledWidth, height: scaledHeight)
-        
+
     }
 
 }

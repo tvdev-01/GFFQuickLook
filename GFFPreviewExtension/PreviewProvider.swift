@@ -3,6 +3,9 @@
 //  GFFQuickLook
 //
 //
+//  Decides nothing about files itself: FileKind says what the file is and which module
+//  draws it (see FileKind.swift). This just asks that module for the image.
+//
 
 import OSLog
 import Quartz
@@ -14,37 +17,33 @@ class PreviewProvider: QLPreviewProvider, QLPreviewingController {
 
     func providePreview(for request: QLFilePreviewRequest) async throws -> QLPreviewReply {
 
-        log.trace("ThumbnailProvider.providePreview")
+        let url = request.fileURL
+        let kind = FileKind(url: url)
+
+        log.trace("providePreview \(url.lastPathComponent) kind=\(String(describing: kind))")
+
+        guard let quickLook = kind.quickLook else {
+            log.error("Unsupported file \(url.lastPathComponent)")
+            throw QuickLookError.unsupportedFile
+        }
 
         do {
 
-            // Decode the track from the .fit file.
+            let image = try await quickLook.preview(for: url)
 
-            let route = try FitReader.readRoute(at: request.fileURL)
-
-            // Draw the image (see FitRouteImageRenderer.swift).
-
-            let size = CGSize(width: 900, height: 700)
-
-            guard
-                let image = await FitRouteImageRenderer.render(route: route, size: size,
-                                                               scale: 2, detailed: true, mapTimeout: 10),
-                let pngData = image.pngData
-            else {
-                throw CocoaError(.fileReadCorruptFile)
+            guard let pngData = image.cgImage.pngData else {
+                throw QuickLookError.drawingFailed
             }
 
-            // Create the reply.
-
-            return QLPreviewReply(dataOfContentType: .png, contentSize: size) { reply in
+            return QLPreviewReply(dataOfContentType: .png, contentSize: image.size) { reply in
                 return pngData
             }
 
         } catch {
-            log.error("Preview failed for \(request.fileURL.lastPathComponent): \(error)")
+            log.error("Preview failed for \(url.lastPathComponent): \(error)")
             throw error
         }
-        
+
     }
 
 }

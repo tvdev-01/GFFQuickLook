@@ -11,6 +11,7 @@
 			<key>QLSupportedContentTypes</key>
 			<array>
 				<string>mcs.gffquicklook.garmin-fit-file</string>
+				<string>mcs.gffquicklook.zwift-workout-file</string>
 			</array>
 			<key>QLSupportsSearchableItems</key>
 			<false/>
