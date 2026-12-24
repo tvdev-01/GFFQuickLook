@@ -1,4 +1,4 @@
-# Garmin / Wahoo Fit File Quick Look Extensions
+# Garmin/Wahoo Fit Files - Zwift Workout Files - Quick Look Extensions
 
 This application includes / registers finder extensions to preview (thumbnails/gallery) Garmin / Wahoo Fit Files (activities, courses and workouts) as well as Zwift Workout Files in finder on MacOS.
 
@@ -6,7 +6,8 @@ This application includes / registers finder extensions to preview (thumbnails/g
 
 ### Tummbnails at small / larger sizes.
 ![Small icons](./Images/icons-small.png)
-![Large icons](./Images/icons-large.png)
+![Large activity icons](./Images/icons-large-activities.png)
+![Large workout icons](./Images/icons-large-workouts.png)
 
 ### Gallery view.
 ![gallery](./Images/gallery-activities.png)
