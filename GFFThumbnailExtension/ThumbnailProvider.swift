@@ -2,14 +2,10 @@
 //  ThumbnailProvider.swift
 //  GFFThumbnailExtension
 //
-//  Created by Michael Costello on 06/12/2026.
-//
-//  Decides nothing about files itself: FileKind says what the file is and which module
-//  draws it (see FileKind.swift). This just asks that module for the image.
+//  Generic thumbnail provider.
+//  Draws the image returned by FileKind.quickLook.
 //
 
-import AppKit
-import CoreGraphics
 import OSLog
 import QuickLookThumbnailing
 
@@ -40,7 +36,6 @@ class ThumbnailProvider: QLThumbnailProvider {
             do {
 
                 let image = try await quickLook.thumbnail(for: url, size: size, scale: scale)
-
                 let reply = QLThumbnailReply(contextSize: size) { context in
                     return ThumbnailProvider.draw(cgImage: image, in: context, size: size)
                 }

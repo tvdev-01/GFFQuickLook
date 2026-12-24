@@ -1,6 +1,6 @@
 # Garmin / Wahoo Fit File Quick Look Extensions
 
-This application includes / registers finder extensions to preview (thumbnails/gallery) Garmin / Wahoo Fit Files in finder on MacOS.
+This application includes / registers finder extensions to preview (thumbnails/gallery) Garmin / Wahoo Fit Files (activities, courses and workouts) as well as Zwift Workout Files in finder on MacOS.
 
 ## Sample Screenshots
 
@@ -9,7 +9,8 @@ This application includes / registers finder extensions to preview (thumbnails/g
 ![Large icons](./Images/icons-large.png)
 
 ### Gallery view.
-![gallery](./Images/gallery.png)
+![gallery](./Images/gallery-activities.png)
+![gallery](./Images/gallery-workouts.png)
 
 ## Build / Registration
 
@@ -58,8 +59,17 @@ Control with 'System Settings/General/Login Items & Extensions/GFFQuickLook'
 ### Show file content type
 ```
 mdls -name kMDItemContentType ./2719359790_ACTIVITY.fit
+mdls -name kMDItemContentType ./30-30s.zwo
 ```
-After running, this should return `"mcs.gffquicklook.garmin-fit-file"` for these extensions to work.
+After running ... \
+&nbsp;&nbsp;&nbsp;&nbsp;`.fit` files should return `"mcs.gffquicklook.garmin-fit-file"` and \
+&nbsp;&nbsp;&nbsp;&nbsp;`.zwo` files should return `"mcs.gffquicklook.zwift-workout-file"` \
+for these extensions to work.
+
+You may need to rebuild metadata for files to identify themselves correctly.
+```
+mdimport ./*.zwo
+```
 ### Manage/ test  quick look entensions
 ```
 qlmanage -r

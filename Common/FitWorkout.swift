@@ -2,8 +2,7 @@
 //  FitWorkout.swift
 //  GFFQuickLook
 //
-//  Reads structured workouts from .fit files. No SDK needed.
-//  Add to both the preview and thumbnail extension targets.
+//  Reads structured workouts from .fit files.
 //
 
 import Foundation

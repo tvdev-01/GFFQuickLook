@@ -3,14 +3,12 @@
 //  Shared by the Preview and Thumbnail extension targets.
 //
 //  Draws a FitRoute on an Apple Maps snapshot (MKMapSnapshotter).
-//    detailed == false : map + route + start/finish dots          (Finder thumbnails)
+//    detailed == false : map + route + start/finish dots (Finder thumbnails)
 //    detailed == true  : the same, plus a panel with distance, time,
-//                        climbing and an elevation profile          (Quick Look preview)
+//                        climbing and an elevation profile (Quick Look preview)
+//
 //  If Maps cannot deliver a snapshot in time (offline, throttled) the route is drawn
 //  on a plain gradient instead, so you always get an image.
-//
-//  All AppKit drawing happens synchronously after the last `await`, because
-//  NSGraphicsContext.current is thread-local.
 //
 
 import AppKit
@@ -119,6 +117,7 @@ enum FitRouteImageRenderer {
                 else { return nil }
 
         // Work in points with the origin at the top-left.
+
         cg.scaleBy(x: scale, y: scale)
         cg.translateBy(x: 0, y: size.height)
         cg.scaleBy(x: 1, y: -1)
@@ -296,9 +295,6 @@ enum FitRouteImageRenderer {
         let yPadding = 16 * u
         let statsRect = panel.insetBy(dx: xPadding, dy: yPadding)
         let isFlipped = NSGraphicsContext.current?.isFlipped ?? false
-
-//        NSColor(.green).setFill()
-//        panel.fill()
 
         let value = String(format: "%.1f km", route.totalDistance / 1000)
 //        let value = route.movingTime.map(formatDuration) ?? "–")

@@ -3,7 +3,7 @@
 //  GFFQuickLook
 //
 //  Reads Zwift .zwo workouts into the same model the FIT workout reader uses, so one
-//  renderer draws both. Add to both the preview and thumbnail extension targets.
+//  renderer draws both.
 //
 
 import Foundation

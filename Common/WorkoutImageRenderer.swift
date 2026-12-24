@@ -3,7 +3,6 @@
 //  GFFQuickLook
 //
 //  Draws a workout as an interval chart with a table of steps.
-//  Add to both the preview and thumbnail extension targets.
 //
 
 import AppKit

@@ -3,8 +3,7 @@
 //  GFFQuickLook
 //
 //  Structured workouts: an interval chart with a table of steps.
-//  Add to both extension targets.
-//
+///
 //  Every workout format draws the same way. A format only has to say how to read its
 //  files into a FitWorkout, so supporting another one means adding one small enum below.
 //

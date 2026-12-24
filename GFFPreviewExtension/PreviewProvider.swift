@@ -2,14 +2,12 @@
 //  PreviewProvider.swift
 //  GFFQuickLook
 //
-//
-//  Decides nothing about files itself: FileKind says what the file is and which module
-//  draws it (see FileKind.swift). This just asks that module for the image.
+//  Generic preview provider.
+//  Draws the image returned by FileKind.quickLook.
 //
 
 import OSLog
 import Quartz
-import UniformTypeIdentifiers
 
 class PreviewProvider: QLPreviewProvider, QLPreviewingController {
 
@@ -40,8 +38,10 @@ class PreviewProvider: QLPreviewProvider, QLPreviewingController {
             }
 
         } catch {
+
             log.error("Preview failed for \(url.lastPathComponent): \(error)")
             throw error
+            
         }
 
     }

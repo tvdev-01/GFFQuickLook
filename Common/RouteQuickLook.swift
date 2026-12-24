@@ -3,7 +3,6 @@
 //  GFFQuickLook
 //
 //  Activities and courses: draws the recorded or planned route on a map.
-//  Add to both extension targets.
 //
 
 import AppKit
