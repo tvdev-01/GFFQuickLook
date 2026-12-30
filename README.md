@@ -75,6 +75,8 @@ mdimport ./*.zwo
 ```
 qlmanage -r
 qlmanage -r cache
+```
+```
 qlmanage -p ./2719359790_ACTIVITY.fit
 qlmanage -t ./2719359790_ACTIVITY.fit
 ```
